@@ -25,3 +25,10 @@ Thumbs.db
 # 权重：只保留 weights/ 下的发布权重，其余训练断点忽略
 *.pt
 !weights/exp28_best.pt
+
+# 部署导出产物（ONNX / TensorRT / TorchScript）不入库
+*.onnx
+*.engine
+*.torchscript
+*.pth
+*.tar
