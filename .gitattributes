@@ -1,0 +1,8 @@
+# 统一文本文件换行符为 LF，避免跨平台出现整文件换行差异
+* text=auto eol=lf
+
+# 二进制资产，不做换行转换
+*.pt binary
+*.jpg binary
+*.jpeg binary
+*.png binary

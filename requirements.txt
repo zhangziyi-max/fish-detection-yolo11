@@ -1,0 +1,7 @@
+# 训练与推理依赖
+# 本项目在 ultralytics 8.4.x + torch 2.x 上验证
+ultralytics>=8.3.0
+torch>=2.0.0
+torchvision>=0.15.0
+numpy>=1.24.0
+opencv-python>=4.8.0

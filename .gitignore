@@ -1,0 +1,23 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+
+# 训练产物
+runs/
+*.log
+
+# 数据集（体积大，不入库；按 README 说明下载后放到 datasets/）
+datasets/
+
+# 系统与编辑器
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# 权重：只保留 weights/ 下的发布权重，其余训练断点忽略
+*.pt
+!weights/exp28_best.pt
