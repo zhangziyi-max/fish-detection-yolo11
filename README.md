@@ -61,7 +61,7 @@
 ## 3. 快速开始
 
 ```bash
-git clone <your-repo-url>
+git clone https://github.com/zhangziyi-max/fish-detection-yolo11.git
 cd fish-detection-yolo11
 pip install -r requirements.txt
 ```
