@@ -7,7 +7,7 @@
 - 验证集：DeepFish `valid`，909 张图，3,029 个实例
 - 输入：`imgsz=960`，letterbox
 - 推理：`conf=0.001`（保留低分框以得到完整 PR 曲线），`NMS IoU=0.7`，`max_det=300`
-- 训练：100 轮，AdamW（ultralytics `optimizer=auto` 默认 `lr0=0.002`），`seed=0`
+- 训练：100 轮，AdamW `lr0=0.002`，`seed=0`
 - F1 由 P、R 现场计算：`2PR/(P+R)`
 - 延迟：同一台设备（RTX 3050 Laptop 4GB）、同一脚本测得，非专门 benchmark
 

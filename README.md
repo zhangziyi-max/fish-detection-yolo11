@@ -38,6 +38,26 @@
 
 读法：P2 分支主要把小目标 mAP50 抬上去；HFCEv2 在 P2 基础上补回召回与 F1；两者叠加后 mAP50-95 仍未超过基线。完整 21 组复评数据见 `results/all_metrics_eval.json`。
 
+![主对比](results/figures/main_comparison.png)
+
+![消融对比](results/figures/ablation.png)
+
+### 评估曲线与混淆矩阵
+
+统一口径（909 张验证集、imgsz 960、conf 0.001、NMS IoU 0.7）下：
+
+| PR 曲线 | F1-置信度曲线 | 归一化混淆矩阵 |
+|---|---|---|
+| ![PR](results/figures/val_PR_curve.png) | ![F1](results/figures/val_F1_curve.png) | ![CM](results/figures/val_confusion_matrix_norm.png) |
+
+### 样本对照（左：标注真值，右：模型预测）
+
+| 标注真值 | 模型预测 |
+|---|---|
+| ![GT](results/figures/cases_gt.jpg) | ![Pred](results/figures/cases_pred.jpg) |
+
+> 对照图可见：大部分鱼体被检出；少数被枝条遮挡、目标过小的样本置信度偏低或漏检，与第 6 节误差诊断一致。
+
 ![检测示例](samples/example_detection.jpg)
 
 > 上图为验证集样本检测结果（原图见 `samples/example_source.jpg`），蓝色框为模型输出，标签后为置信度。
@@ -92,6 +112,7 @@ pip install -r requirements.txt
 | torch / torchvision | 2.14.0+cu126 / 0.29.0+cu126 |
 | ultralytics | 8.4.155 |
 | numpy / opencv-python | 2.5.2 / 5.0.0 |
+| matplotlib | 3.11.2 |
 | 测试设备 | RTX 3050 Laptop 4GB |
 
 先跑自检，确认自定义模块注入成功、模型能正确构建（约 5 秒，不需要数据集）：
@@ -113,7 +134,17 @@ python scripts/train.py \
 评估：
 
 ```bash
-python scripts/evaluate.py --data datasets/deepfish/data.yaml
+python scripts/evaluate.py --data datasets/deepfish/data.yaml --save-json
+```
+
+生成结果图（两种，均可重复执行）：
+
+```bash
+# 由归档复评 JSON 生成主对比 / 消融柱状图（不需要数据集）
+python scripts/export_results.py
+
+# 在验证集上重跑评估，归集 PR / F1 曲线、混淆矩阵、样本对照图
+python scripts/plot_curves.py --data datasets/deepfish/data.yaml
 ```
 
 推理（单图 / 文件夹 / 视频）：
@@ -163,9 +194,11 @@ fish-detection-yolo11/
 │   └── registry.py               # 注入 ultralytics 模块命名空间
 ├── scripts/
 │   ├── train.py                  # 训练入口
-│   ├── evaluate.py               # P/R/mAP50/mAP50-95/F1 输出
+│   ├── evaluate.py               # P/R/mAP50/mAP50-95/F1 输出，可落盘 JSON
 │   ├── predict.py                # 推理与可视化
-│   └── verify_setup.py           # 环境自检（不训练）
+│   ├── verify_setup.py           # 环境自检（不训练）
+│   ├── export_results.py         # 归档 JSON → 主对比 / 消融柱状图
+│   └── plot_curves.py             # 验证集评估 → PR/F1 曲线、混淆矩阵、样本对照
 ├── weights/
 │   └── exp28_best.pt             # 训练好的权重
 ├── samples/
@@ -174,6 +207,7 @@ fish-detection-yolo11/
 ├── results/
 │   ├── all_metrics_eval.json     # 21 个模型统一口径复评原始数据
 │   ├── comparison.md             # 对比表
+│   ├── figures/                  # README 展示图（对比 / 曲线 / 混淆矩阵 / 对照）
 │   └── diagnostics/              # 五份误差诊断报告
 ├── docs/
 │   ├── negative-results.md       # 20 个失败实验与机制归因
@@ -218,7 +252,39 @@ Ultralytics 的 `parse_model` 通过 `globals()[模块名]` 解析 yaml 里的�
 
 ---
 
-## 8. 许可与致谢
+## 8. 常见问题（FAQ）
+
+**加载权重时报 `ModuleNotFoundError: hfcev2_modules`**
+
+脚本入口都已先调用 `register_custom_modules()`。若在自己的代码里直接 `YOLO("weights/exp28_best.pt")`，需要先 `from src.registry import register_custom_modules; register_custom_modules()`，否则 pickle 反序列化找不到模块别名。
+
+**建图时报 `NameError: HFCEv2`**
+
+同上：自定义层必须在建模前注入 ultralytics 命名空间。先注册，再 `YOLO("configs/exp28_p2_hfcev2.yaml")`。
+
+**CUDA out of memory**
+
+4GB 显存下把 `--batch` 降到 1，或用 `--device cpu`；960 输入叠加 P2 高分辨率分支，显存占用本身偏高。
+
+**Windows 上 dataloader 卡死**
+
+脚本已固定 `workers=0`，不要自行调高；Windows 多进程 dataloader 容易挂起。
+
+**ultralytics 版本报错 / API 对不上**
+
+保持 `requirements.txt` 的 8.4.x 区间（实测 8.4.155）；8.4.204 之后存在 API 变更。
+
+**复评指标和 README 对不上**
+
+确认口径一致：`imgsz=960`、`conf=0.001`、NMS IoU 0.7、同一 valid 划分；不要把训练日志里的最佳峰值当作复评指标。
+
+**数据集路径怎么配**
+
+把 `datasets/deepfish/data.yaml` 的 `path` 指向本地 Deepfish 根目录（含 `images/`、`labels/`）；数据集本身不入库。
+
+---
+
+## 9. 许可与致谢
 
 本项目基于 [Ultralytics YOLO](https://github.com/ultralytics/ultralytics)，遵循 **AGPL-3.0** 许可，完整文本见 `LICENSE`。任何基于本项目的衍生作品同样需要以 AGPL-3.0 开源。
 

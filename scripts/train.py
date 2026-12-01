@@ -32,7 +32,13 @@ def parse_args():
     p.add_argument("--device", default="0", help="GPU 编号，'cpu' 表示用 CPU")
     p.add_argument("--project", default="runs")
     p.add_argument("--name", default="exp28")
-    return p.parse_args()
+    args = p.parse_args()
+
+    if args.epochs <= 0 or args.imgsz <= 0 or args.batch <= 0:
+        raise SystemExit("--epochs / --imgsz / --batch 必须为正整数")
+    if args.lr0 <= 0:
+        raise SystemExit("--lr0 必须大于 0")
+    return args
 
 
 def main():

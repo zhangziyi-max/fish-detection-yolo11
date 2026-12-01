@@ -8,6 +8,10 @@ venv/
 # 训练产物
 runs/
 *.log
+*.cache
+
+# 本地评估临时产物（results/figures 下的入库图表除外）
+results/eval_latest.json
 
 # 数据集（体积大，不入库；按 README 说明下载后放到 datasets/）
 datasets/

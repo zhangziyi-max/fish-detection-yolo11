@@ -26,7 +26,15 @@ def parse_args():
     p.add_argument("--device", default="0")
     p.add_argument("--project", default="runs/predict")
     p.add_argument("--name", default="exp28")
-    return p.parse_args()
+    args = p.parse_args()
+
+    if not (0.0 < args.conf < 1.0):
+        raise SystemExit("--conf 必须落在 (0, 1)")
+    if not (0.0 < args.iou <= 1.0):
+        raise SystemExit("--iou 必须落在 (0, 1]")
+    if not Path(args.source).exists():
+        raise SystemExit(f"推理源不存在: {args.source}")
+    return args
 
 
 def main():
