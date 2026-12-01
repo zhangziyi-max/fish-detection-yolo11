@@ -1,6 +1,11 @@
 # Fish Detection — YOLO11n + P2 Head + HFCEv2
 
-在 DeepFish 单类水产检测数据集上，为 YOLO11n 增加一条 P2 高分辨率检测分支，并在该分支特征进入检测头之前插入一个轻量空间自适应高频增强模块（HFCEv2）。在统一训练的 100 轮、960 输入口径下，Precision / Recall / mAP50 / F1 四项同时高于官方 YOLO11n 基线，参数量仅增加 3.1%。
+![license](https://img.shields.io/badge/License-AGPL--3.0-blue)
+![python](https://img.shields.io/badge/Python-3.14-3776AB)
+![ultralytics](https://img.shields.io/badge/ultralytics-8.4.155-2EA44F)
+![params](https://img.shields.io/badge/params-2.67M-orange)
+
+在 DeepFish 单类鱼体检测数据集上，为 YOLO11n 增加一条 P2 高分辨率检测分支，并在该分支特征进入检测头之前插入轻量空间自适应高频增强模块 HFCEv2。统一 100 轮、960 输入口径下，Precision / Recall / mAP50 / F1 相对官方 YOLO11n@960 基线方向为正，但增益幅度在重复训练噪声量级；参数量增加约 3.1%。代价是 P2 高分辨率特征图使单图延迟约翻倍，mAP50-95 未超过基线（详见第 7 节）。
 
 > 本项目基于 [Ultralytics YOLO](https://github.com/ultralytics/ultralytics) 实现，遵循 AGPL-3.0。
 
@@ -14,11 +19,24 @@
 |---|---:|---:|---:|---:|---:|---:|---:|
 | YOLO11n @640 | 94.39 | 92.14 | 96.75 | 63.45 | — | 6.69 | 2.59 M |
 | YOLO11n @960（基线） | 94.93 | 94.50 | 97.91 | **65.85** | 94.71 | 6.46 | 2.59 M |
-| **Exp28（本项目）** | **95.26** | **94.84** | **98.12** | 65.45 | **95.05** | 12.88 | 2.67 M |
+| **本模型（P2 + HFCEv2）** | **95.26** | **94.84** | **98.12** | 65.45 | **95.05** | 12.88 | 2.67 M |
 
 - 相对 960 基线：P **+0.33pp**、R **+0.34pp**、mAP50 **+0.21pp**、F1 **+0.34pp**
 - mAP50-95 为 **−0.40pp**，落在同配置重复训练观测到的噪声底（0.62pp）以内
 - 延迟是基线的约 2 倍，来源是 P2 分支的高分辨率特征图（stride 4，960 输入下为 160×160），这是本方法真实的代价
+
+### 消融对比
+
+同一验证集、同一复评口径下，逐模块拆分：
+
+| 配置 | P | R | mAP50 | mAP50-95 | F1 | 延迟 ms | 参数量 |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| 官方 YOLO11n @960 基线 | 94.93 | 94.50 | 97.91 | **65.85** | 94.71 | 6.46 | 2.59 M |
+| 无 P2（主干侧 HFCEv2） | 94.81 | 94.19 | 97.57 | 65.56 | 94.50 | 7.46 | 2.60 M |
+| P2-only（P2 分支，无 HFCEv2） | 95.35 | 94.00 | 98.06 | 65.49 | 94.67 | 10.75 | 2.67 M |
+| **本模型（P2 + HFCEv2）** | **95.26** | **94.84** | **98.12** | 65.45 | **95.05** | 12.88 | 2.67 M |
+
+读法：P2 分支主要把小目标 mAP50 抬上去；HFCEv2 在 P2 基础上补回召回与 F1；两者叠加后 mAP50-95 仍未超过基线。完整 21 组复评数据见 `results/all_metrics_eval.json`。
 
 ![检测示例](samples/example_detection.jpg)
 
@@ -35,7 +53,7 @@
    │                                               │
    ├─ Neck: P2/4 ← upsample(→P3/8) ← upsample(→P4/16)
    │        │
-   │        └─ HFCEv2 (自研, 32ch) ──┐
+   │        └─ HFCEv2 (32ch) ──┐
    │                                  │
    └─ Detect Head ← [P2, P3, P4, P5] ─┘
 ```
@@ -54,7 +72,7 @@
 4. **通道门控**：全局池化后回归 `alpha_c / gamma / beta` 三组参数，分别控制高频注入强度、对比度增益、色彩偏置
 5. **融合**：`out = x + alpha_map·alpha_c·hf + (γ−1)(x−μ) + βμ`
 
-设计动机来自对 v1 版本的误差诊断：v1 使用全图单一标量的全局门控，把模糊背景的伪边缘也一并放大，导致 Precision 下降 1.18pp。v2 的空间门控就是针对这一点做的修复。
+设计动机来自误差诊断：早期的全局门控方案用整图单一标量控制增强强度，会把模糊背景的伪边缘一并放大，导致 Precision 下降 1.18pp；这里的空间门控改为只在真实边缘处增强、平滑背景处抑制，正是针对这一问题的修复。
 
 ---
 
@@ -65,6 +83,16 @@ git clone https://github.com/zhangziyi-max/fish-detection-yolo11.git
 cd fish-detection-yolo11
 pip install -r requirements.txt
 ```
+
+### 实测环境
+
+| 组件 | 版本 |
+|---|---|
+| Python | 3.14.2 |
+| torch / torchvision | 2.14.0+cu126 / 0.29.0+cu126 |
+| ultralytics | 8.4.155 |
+| numpy / opencv-python | 2.5.2 / 5.0.0 |
+| 测试设备 | RTX 3050 Laptop 4GB |
 
 先跑自检，确认自定义模块注入成功、模型能正确构建（约 5 秒，不需要数据集）：
 
@@ -149,7 +177,7 @@ fish-detection-yolo11/
 │   └── diagnostics/              # 五份误差诊断报告
 ├── docs/
 │   ├── negative-results.md       # 20 个失败实验与机制归因
-│   └── notes/                    # 关键实验的完整记录
+│   └── notes/                    # 关键实验完整记录（存档保留内部实验编号，仅作溯源）
 ├── requirements.txt
 ├── LICENSE                       # AGPL-3.0
 └── README.md
@@ -167,7 +195,7 @@ Ultralytics 的 `parse_model` 通过 `globals()[模块名]` 解析 yaml 里的�
 
 ## 6. 误差诊断
 
-项目里花在"为什么提不上去"上的时间比调参多。五份诊断报告在 `results/diagnostics/`：
+诊断重点放在指标受限的原因上。五份报告在 `results/diagnostics/`：
 
 | 报告 | 回答的问题 | 关键数字 |
 |---|---|---|

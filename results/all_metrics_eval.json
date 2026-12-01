@@ -121,7 +121,7 @@
   "infer_ms": 10.75
  },
  {
-  "name": "Exp28 HFCEv2",
+  "name": "P2+HFCEv2（主线）",
   "group": "自研模型",
   "params": 2671237,
   "GFLOPs": null,

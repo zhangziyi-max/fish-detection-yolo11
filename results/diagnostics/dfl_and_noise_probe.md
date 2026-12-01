@@ -9,16 +9,16 @@
 
 此前记录写"HFCEv2 检测头内部固定 reg_max=32"。**这是错的。**
 
-- `hfcev2_modules.py:36` 的 `reg_max=32` 属于 `DetectRM32` 类，只有 Exp32a 用；
-- Exp28 用的是**官方 `Detect`，`reg_max=16`**，训 练日志可证：`30 [20,23,26,29] 1 468404 ultralytics.nn.modules.head.Detect [1, 16, None, [32,64,128,256]]`，其中 `16` 就是 reg_max。
+- `reg_max=32` 属于另一组旁路实验的检测头，未进入主线；
+- 主线模型用的是**官方 `Detect`，`reg_max=16`**，训练日志可证：`30 [20,23,26,29] 1 468404 ultralytics.nn.modules.head.Detect [1, 16, None, [32,64,128,256]]`，其中 `16` 就是 reg_max。
 
 ## 二、DFL 是否 4px 硬量化 —— 否，机制不成立
 
-脚本：`scripts/diag_dfl_resolution.py`（EXIT=0）
+> 以下实测来自一次性离线诊断脚本，未随本仓库发布。
 
 ### 实现
 
-`block.py:60-82`：
+DFL 距离分支的权重固定为 `arange(0..reg_max-1)` 且不参与训练：
 
 ```python
 self.conv = nn.Conv2d(c1, 1, 1, bias=False).requires_grad_(False)
@@ -27,7 +27,7 @@ self.conv.weight.data[:] = nn.Parameter(torch.arange(c1).view(1, c1, 1, 1))
 return self.conv(x.view(b,4,self.c1,a).transpose(2,1).softmax(1)).view(b,4,a)
 ```
 
-即：对每个边界的 `reg_max` 个 bin 做 softmax，再用 `arange(0..15)` 加权求和 → **输出是分布期望值，连续量，单位是 stride**。解码 `head.py:215`：`dist2bbox(dfl(...), anchors) * strides`。
+即：对每个边界的 `reg_max` 个 bin 做 softmax，再用 `arange(0..15)` 加权求和 → **输出是分布期望值，连续量，单位是 stride**；解码时 `dist2bbox(dfl(...), anchors) * strides` 还原到像素尺度。
 
 ### 实测
 
@@ -48,7 +48,7 @@ return self.conv(x.view(b,4,self.c1,a).transpose(2,1).softmax(1)).view(b,4,a)
 
 ## 三、定位精度的理论天花板：标注噪声对照表
 
-脚本：`scripts/diag_label_noise_ceiling.py`（EXIT=0）
+> 标注噪声对照表来自一次性离线诊断脚本，未随本仓库发布。
 
 口径：valid 3029 个 GT 框，归一化 bbox 还原到 960 输入尺度；对每个框加 `N(0, σ²)` 的四边界像素抖动，每框重复 40 次，算与原框 IoU 的均值。宽中位 51.5px、高中位 66.7px。
 
@@ -98,7 +98,7 @@ YOLO11 `Detect` 的 `cv2` 为 `Conv(c, c2, 3) → Conv(c2, c2, 3) → Conv2d(c2,
 
 ## 六、文件
 
-- `scripts\diag_dfl_resolution.py` — DFL 连续性/分辨率实测
-- `scripts\diag_label_noise_ceiling.py` — 标注噪声 IoU 对照表
+- DFL 连续性/分辨率实测：一次性离线诊断脚本，未发布
+- 标注噪声 IoU 对照表：一次性离线诊断脚本，未发布
 - `results/diagnostics/error_profile_exp28.txt` — TP IoU 分桶实测值（对照来源）
-- `docs/notes/iou-softlabel-beta0.md` — Exp34 判负与机制归因
+- `docs/notes/iou-softlabel-beta0.md` — 软标签 β=0 判负与机制归因

@@ -1,7 +1,9 @@
 # 训练与推理依赖
-# 本项目在 ultralytics 8.4.x + torch 2.x 上验证
-ultralytics>=8.3.0
-torch>=2.0.0
-torchvision>=0.15.0
+# 实测环境: Python 3.14.2 / torch 2.14.0+cu126 / torchvision 0.29.0+cu126
+#           numpy 2.5.2 / opencv-python 5.0.0 / ultralytics 8.4.155
+# 注意: ultralytics 8.4.204+ 存在 API 变更, 建议保持在 8.4.x 区间
+ultralytics>=8.4.155,<8.5
+torch>=2.14.0
+torchvision>=0.29.0
 numpy>=1.24.0
 opencv-python>=4.8.0

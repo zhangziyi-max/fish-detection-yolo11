@@ -27,6 +27,8 @@ def parse_args():
     p.add_argument("--imgsz", type=int, default=960)
     p.add_argument("--batch", type=int, default=4)
     p.add_argument("--seed", type=int, default=0)
+    p.add_argument("--optimizer", default="AdamW", help="优化器，与记录口径一致")
+    p.add_argument("--lr0", type=float, default=0.002, help="初始学习率")
     p.add_argument("--device", default="0", help="GPU 编号，'cpu' 表示用 CPU")
     p.add_argument("--project", default="runs")
     p.add_argument("--name", default="exp28")
@@ -54,6 +56,8 @@ def main():
         imgsz=args.imgsz,
         batch=args.batch,
         seed=args.seed,
+        optimizer=args.optimizer,
+        lr0=args.lr0,
         device=args.device,
         workers=0,          # Windows 上多进程 dataloader 容易卡死
         project=args.project,

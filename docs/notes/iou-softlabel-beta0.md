@@ -14,12 +14,12 @@
 
 | 项 | 值 |
 |---|---|
-| 结构 | Exp28 yaml（YOLO11n + P2 + HFCEv2@P2），`01_论文核心实验\Exp28_HFCEv2_模型归档\模型配置\yolo11n_p2_hfcev2.yaml` |
+| 结构 | 主线配置 `configs/exp28_p2_hfcev2.yaml`（YOLO11n + P2 + HFCEv2@P2） |
 | criterion | `v8IoUSoftLabelLoss`，`ULTRALYTICS_SOFT_BETA=0.0`（自检确认为 0.0，非默认 0.5） |
 | TAL | topk=10、beta=6.0（与官方一致，未改动） |
 | 口径 | 100 轮 / imgsz960 / batch4 / seed0 / deterministic / cos_lr / close_mosaic10 / patience30 |
 
-脚本：`scripts\train_exp34_beta0_100ep.py`
+> 本次改动的训练脚本为当时的一次性实验脚本，未随本仓库发布，仅作溯源。
 
 ## 三、结果（判负）
 
@@ -90,5 +90,5 @@
 
 ## 六、文件清单
 
-- 训练脚本：`scripts\train_exp34_beta0_100ep.py`
+- 训练脚本：一次性实验脚本，未随本仓库发布
 - 诊断依据：`results/diagnostics/error_profile_exp28.txt`（含各 IoU 阈值召回、TP IoU 分布、几何偏差）

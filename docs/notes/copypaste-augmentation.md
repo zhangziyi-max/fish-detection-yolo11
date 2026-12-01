@@ -4,14 +4,14 @@
 数据侧增广。历史 mosaic 0.5（−1.59pp）、mixup 0.15（−1.36pp）都判负，原因明确：mosaic 缩小目标、mixup 模糊目标，都在损伤小目标。copy-paste 是唯一"无损增加小目标实例数"的增广。
 
 ## 为什么不能用官方实现
-`ultralytics/data/augment.py::CopyPaste.__call__` 第一行：
+ultralytics 官方 `CopyPaste` 增广的 `__call__` 入口第一行：
 ```python
 if len(labels["instances"].segments) == 0 or self.p == 0: return labels
 ```
 DeepFish 只有 bbox、没有 segments，官方 CopyPaste 在这套数据上 100% 空转。
 另外官方 flip 模式是"整图水平翻转后贴回原位"，对小目标等于原地复制，不产生新位置样本。
 
-## 本实现（`copypaste_bbox_aug.py::CopyPasteBBox`）
+## 本实现（bbox 版 CopyPaste 增广，一次性脚本未随仓库发布）
 插在 mosaic 之后、仿射之前（与官方插入位置一致）：
 
 1. 小目标加权采样：短边 < 48px 的实例权重 ×2
@@ -77,5 +77,6 @@ e50 检查点：R 相对 Exp28 同期（.92009）无起色则停。
 **数据侧增广线彻底关闭。** mosaic 0.5（−1.59pp）、mixup 0.15（−1.36pp）、close_mosaic15+warmup8（−1.00pp）、1024（−0.99pp）、bbox copy-paste（−1.02pp）——五项全负且失败机制各不相同，说明不是参数没调对，而是这条路线在本数据上不成立。不再试 cutmix 0.10 与小目标过采样。
 
 ## 文件
-- 增广实现：`copypaste_bbox_aug.py`
-- 训练：`scripts\train_exp28_copypaste_100ep.py --cp 0.3`
+> 增广实现与训练脚本均为当时的一次性实验脚本，未随本仓库发布，仅作溯源。
+- 增广实现：bbox 版 CopyPaste（一次性脚本，未发布）
+- 训练：一次性实验脚本，`copy_paste=0.3`（未发布）

@@ -88,10 +88,10 @@ Exp35 的 −0.89pp（mAP50-95）与 −1.39pp（R）均**超出噪声底**，�
 
 ## 文件清单
 
-- 模块：`detect_p2_deep.py`（`DetectP2Deep`）
-- 配置：`yolo11n_p2_hfcev2_p2deep.yaml`
-- 脚本：`train_exp35_p2deep_100ep.py`
-- 加载核查：`scripts/diag_exp35_load.py`
+> 本旁路实验的模块、配置与脚本均为当时的一次性实验产物，未随本仓库发布，仅作溯源。
+- 模块：`DetectP2Deep`（一次性脚本，未发布）
+- 配置：旁路实验 yaml（未发布）
+- 脚本：一次性训练与加载核查脚本（未发布）
 
 ## 踩坑记录（供后续复用）
 

@@ -16,7 +16,7 @@ TAL 三步（`ultralytics/utils/tal.py`）：
 
 前三步决定了：**alpha/beta 只决定名额给谁，名额数不变**。名额固定时，任何排序/权重改动都是零和重排——把名额从一批框挪到另一批，P 升必 R 降。Exp28 家族 `P +0.50pp / R −1.54pp / 总分 −0.27pp` 就是这条曲线，与 β 实验（0/38 轮胜）互为印证。
 
-## 候选池实测（diag_tal_candidate_pool.py，960 letterbox，15463 框）
+## 候选池实测（离线诊断脚本，960 letterbox，15,463 框）
 | GT 框宽(960px) | 占比 | 候选池 P50 | P10 | P2 贡献 |
 |---|---|---|---|---|
 | <16 | 2.53% | 21 | 12 | 17 |
@@ -32,8 +32,8 @@ topk=16 后：<16px 覆盖率 48%→76%，16–32px 19%→31%，但相对候选�
 | 项 | 值 |
 |---|---|
 | 起点 | yolo11n_pretrained.pt |
-| 结构 YAML | Exp28_HFCEv2_模型归档\模型配置\yolo11n_p2_hfcev2.yaml |
-| 数据 | 03_数据集\Dataset\Deepfish\data.yaml |
+| 结构 YAML | `configs/exp28_p2_hfcev2.yaml` |
+| 数据 | DeepFish `data.yaml` |
 | epochs / imgsz / batch | 100 / 960 / 4 |
 | seed / deterministic | 0 / true |
 | cos_lr / close_mosaic / patience | true / 10 / 30 |
@@ -106,8 +106,8 @@ peak 对比：topk16 `P .95765@e76 / R .93760@e91 / m50 .97243@e89 / m95 .64473@
 两者指向同一件事：**TAL 的 10 个名额 + β=6 排序已经是这套数据上的局部最优**，单点扰动要么零和、要么净负。分配层没有剩余空间。
 
 ## 文件
-- 损失包装：`tal_topk_loss.py`（`v8DetectionLossTalTopK`）
-- 训练脚本：`scripts\train_exp28_taltopk_100ep.py`
-- 候选池诊断：`scripts\diag_tal_candidate_pool.py`
-- 自检：`python train_exp28_taltopk_100ep.py --dry-run --topk 16`
+> 本次改动的损失包装、训练与候选池诊断脚本均为当时的一次性实验脚本，未随本仓库发布，仅作溯源。
+- 损失包装：`v8DetectionLossTalTopK`（一次性脚本，未发布）
+- 训练脚本：一次性实验脚本，未发布
+- 候选池诊断：离线诊断脚本，未发布
 - 环境变量：`ULTRALYTICS_TAL_TOPK`

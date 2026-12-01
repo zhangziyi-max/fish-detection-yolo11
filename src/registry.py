@@ -33,12 +33,11 @@ import types
 import torch.nn as nn
 from ultralytics.nn import tasks
 
-from .hfcev2 import HFCEv2, DetectRM32
+from .hfcev2 import HFCEv2
 
 
 CUSTOM_MODULES = {
     "HFCEv2": HFCEv2,
-    "DetectRM32": DetectRM32,
 }
 
 # 权重 checkpoint 里 pickle 记录的模块路径。
@@ -76,7 +75,6 @@ def _register_pickle_alias():
         mod = types.ModuleType(_PICKLE_MODULE_NAME)
         sys.modules[_PICKLE_MODULE_NAME] = mod
     mod.HFCEv2 = HFCEv2
-    mod.DetectRM32 = DetectRM32
 
 
 def register_custom_modules(verbose: bool = False):

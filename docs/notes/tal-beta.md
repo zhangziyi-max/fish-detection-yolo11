@@ -22,8 +22,8 @@ TAL 对齐准则的 beta：官方 `6.0` → 本次 `4.0`（alpha 保持官方 `0
 | 项 | 值 |
 |---|---|
 | 起点 | yolo11n_pretrained.pt |
-| 结构 YAML | Exp28_HFCEv2_模型归档\模型配置\yolo11n_p2_hfcev2.yaml |
-| 数据 | 03_数据集\Dataset\Deepfish\data.yaml（3596 train / 909 val / 3029 val 实例） |
+| 结构 YAML | `configs/exp28_p2_hfcev2.yaml` |
+| 数据 | DeepFish `data.yaml`（3,596 train / 909 val / 3,029 val 实例） |
 | epochs | 100 |
 | imgsz / batch | 960 / 4 |
 | seed / deterministic | 0 / true |
@@ -50,9 +50,9 @@ Exp28 三点链：P 单调 +0.50pp、R 单调 −1.54pp —— 结构性"以 R �
 噪声底参考（基线 e86–100 峰谷差）：P 0.638pp / R 0.792pp / mAP50 0.626pp / mAP50-95 0.662pp。低于此量级的差异需加种子才能定论。
 
 ## 文件
-- 损失包装：`tal_beta_loss.py`（`v8DetectionLossTalBeta`）
-- 训练脚本：`scripts\train_exp28_talbeta_100ep.py`
-- 自检：`python train_exp28_talbeta_100ep.py --dry-run --beta 4.0`
+> 本次改动的损失包装与训练脚本均为当时的一次性实验脚本，未随本仓库发布，仅作溯源。
+- 损失包装：`v8DetectionLossTalBeta`（一次性脚本，未发布）
+- 训练脚本：一次性实验脚本，未发布
 
 ## 环境变量
 `ULTRALYTICS_TAL_BETA`（默认 6.0）、`ULTRALYTICS_TAL_ALPHA`（默认 0.5）。后续若跑 beta=3 或 alpha 调整，只改环境变量，脚本无需改。

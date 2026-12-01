@@ -29,7 +29,7 @@ print(f"模型层数         : {n_layers}")
 print(f"参数量           : {n_params:,}")
 print("=" * 50)
 
-# Exp28 归档记录的参数量为 2,671,237，允许极小误差
+# 主线模型归档参数量为 2,671,237，允许极小误差
 assert 2_600_000 < n_params < 2_750_000, f"参数量异常: {n_params}"
 assert n_layers == 31, f"层数异常: {n_layers}"
-print("OK: 结构自检通过，参数量与 Exp28 归档一致")
+print("OK: 结构自检通过，参数量与主线归档一致")
